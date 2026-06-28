@@ -1,0 +1,176 @@
+Last login: Wed May 27 19:12:08 on ttys004
+/Users/samiroahmednur/.zshrc:19: no such file or directory: /bin:/Users/samiroahmednur/development/java
+(base) samiroahmednur@s ~ % /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+zsh: command not found: curl
+(base) samiroahmednur@s ~ % eval "$(/opt/homebrew/bin/brew shellenv)"
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+zsh: command not found: curl
+(base) samiroahmednur@s ~ % eval "$(/usr/local/bin/brew shellenv)"
+zsh: no such file or directory: /usr/local/bin/brew
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % brew -v
+$Homebrew 5.1.14
+(base) samiroahmednur@s ~ % $
+zsh: command not found: $
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % 
+(base) samiroahmednur@s ~ % brew -v
+Homebrew 5.1.14
+(base) samiroahmednur@s ~ % brew install node
+✔︎ JSON API formula.jws.json                                                Downloaded   32.8MB/ 32.8MB
+✔︎ JSON API cask.jws.json                                                   Downloaded   16.8MB/ 16.8MB
+Inspect the formula dependency plan before installing with `brew install --ask`.
+Enable ask mode by setting `HOMEBREW_ASK=1`.
+Hide these hints with `HOMEBREW_NO_ENV_HINTS=1` (see `man brew`).
+==> Fetching downloads for: node
+✔︎ Bottle Manifest node (26.0.0)                                            Downloaded   33.4KB/ 33.4KB
+✔︎ Bottle Manifest fmt (12.1.0)                                             Downloaded    7.3KB/  7.3KB
+✔︎ Bottle Manifest ada-url (3.4.4)                                          Downloaded    8.7KB/  8.7KB
+✔︎ Bottle Manifest c-ares (1.34.6)                                          Downloaded    7.5KB/  7.5KB
+✔︎ Bottle Manifest libnghttp2 (1.69.0)                                      Downloaded    7.3KB/  7.3KB
+✔︎ Bottle Manifest brotli (1.2.0)                                           Downloaded    8.0KB/  8.0KB
+✔︎ Bottle Manifest libnghttp3 (1.15.0)                                      Downloaded    7.3KB/  7.3KB
+✔︎ Bottle Manifest icu4c@78 (78.3)                                          Downloaded    9.7KB/  9.7KB
+✔︎ Bottle Manifest ca-certificates (2026-05-14)                             Downloaded    1.7KB/  1.7KB
+✔︎ Bottle Manifest openssl@3 (3.6.2)                                        Downloaded   12.0KB/ 12.0KB
+✔︎ Bottle Manifest libngtcp2 (1.22.1)                                       Downloaded    9.7KB/  9.7KB
+✔︎ Bottle Manifest hdrhistogram_c (0.11.9)                                  Downloaded    7.8KB/  7.8KB
+✔︎ Bottle ada-url (3.4.4)                                                   Downloaded  346.7KB/346.7KB
+✔︎ Bottle fmt (12.1.0)                                                      Downloaded  283.1KB/283.1KB
+✔︎ Bottle c-ares (1.34.6)                                                   Downloaded  304.1KB/304.1KB
+✔︎ Bottle libnghttp2 (1.69.0)                                               Downloaded  232.1KB/232.1KB
+✔︎ Bottle Manifest libuv (1.52.1)                                           Downloaded    7.5KB/  7.5KB
+✔︎ Bottle hdrhistogram_c (0.11.9)                                           Downloaded   43.6KB/ 43.6KB
+✔︎ Bottle brotli (1.2.0)                                                    Downloaded  793.9KB/793.9KB
+✔︎ Bottle ca-certificates (2026-05-14)                                      Downloaded  112.1KB/112.1KB
+✔︎ Bottle Manifest llhttp (9.4.1)                                           Downloaded    7.2KB/  7.2KB
+✔︎ Bottle Manifest simdutf (9.0.0)                                          Downloaded    9.0KB/  9.0KB
+✔︎ Bottle libnghttp3 (1.15.0)                                               Downloaded  189.0KB/189.0KB
+✔︎ Bottle Manifest nbytes (0.1.4)                                           Downloaded    7.3KB/  7.3KB
+✔︎ Bottle Manifest merve (1.2.2_1)                                          Downloaded    9.4KB/  9.4KB
+✔︎ Bottle Manifest simdjson (4.6.4)                                         Downloaded    7.3KB/  7.3KB
+✔︎ Bottle Manifest readline (8.3.3)                                         Downloaded   10.0KB/ 10.0KB
+✔︎ Bottle llhttp (9.4.1)                                                    Downloaded   38.6KB/ 38.6KB
+✔︎ Bottle nbytes (0.1.4)                                                    Downloaded   13.4KB/ 13.4KB
+✔︎ Bottle Manifest sqlite (3.53.1)                                          Downloaded   11.8KB/ 11.8KB
+✔︎ Bottle Manifest uvwasi (0.0.23)                                          Downloaded    8.3KB/  8.3KB
+✔︎ Bottle libngtcp2 (1.22.1)                                                Downloaded  396.3KB/396.3KB
+✔︎ Bottle merve (1.2.2_1)                                                   Downloaded   33.4KB/ 33.4KB
+✔︎ Bottle Manifest lz4 (1.10.0)                                             Downloaded   13.8KB/ 13.8KB
+✔︎ Bottle simdutf (9.0.0)                                                   Downloaded  389.7KB/389.7KB
+✔︎ Bottle libuv (1.52.1)                                                    Downloaded  376.0KB/376.0KB
+✔︎ Bottle Manifest xz (5.8.3)                                               Downloaded   11.8KB/ 11.8KB
+✔︎ Bottle Manifest zstd (1.5.7_1)                                           Downloaded   13.2KB/ 13.2KB
+✔︎ Bottle uvwasi (0.0.23)                                                   Downloaded   70.1KB/ 70.1KB
+✔︎ Bottle lz4 (1.10.0)                                                      Downloaded  276.1KB/276.1KB
+✔︎ Bottle readline (8.3.3)                                                  Downloaded  758.1KB/758.1KB
+✔︎ Bottle simdjson (4.6.4)                                                  Downloaded    1.4MB/  1.4MB
+✔︎ Bottle xz (5.8.3)                                                        Downloaded  771.2KB/771.2KB
+✔︎ Bottle zstd (1.5.7_1)                                                    Downloaded  794.7KB/794.7KB
+✔︎ Bottle openssl@3 (3.6.2)                                                 Downloaded   10.9MB/ 10.9MB
+✔︎ Bottle sqlite (3.53.1)                                                   Downloaded    2.5MB/  2.5MB
+✔︎ Bottle node (26.0.0)                                                     Downloaded   19.5MB/ 19.5MB
+✔︎ Bottle icu4c@78 (78.3)                                                   Downloaded   32.0MB/ 32.0MB
+==> Installing dependencies for node: fmt, ada-url, brotli, c-ares, hdrhistogram_c, icu4c@78, libnghttp2, libnghttp3, ca-certificates, openssl@3, libngtcp2, libuv, llhttp, simdutf, merve, nbytes, simdjson, readline, sqlite, uvwasi, lz4, xz and zstd
+==> Installing node dependency: fmt
+==> Pouring fmt--12.1.0.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/fmt/12.1.0: 29 files, 1MB
+==> Installing node dependency: ada-url
+==> Pouring ada-url--3.4.4.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/ada-url/3.4.4: 55 files, 1.3MB
+==> Installing node dependency: brotli
+==> Pouring brotli--1.2.0.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/brotli/1.2.0: 33 files, 1.9MB
+==> Installing node dependency: c-ares
+==> Pouring c-ares--1.34.6.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/c-ares/1.34.6: 176 files, 1MB
+==> Installing node dependency: hdrhistogram_c
+==> Pouring hdrhistogram_c--0.11.9.arm64_sequoia.bottle.1.tar.gz
+🍺  /opt/homebrew/Cellar/hdrhistogram_c/0.11.9: 22 files, 173KB
+==> Installing node dependency: icu4c@78
+==> Pouring icu4c@78--78.3.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/icu4c@78/78.3: 279 files, 87.9MB
+==> Installing node dependency: libnghttp2
+==> Pouring libnghttp2--1.69.0.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/libnghttp2/1.69.0: 14 files, 850.4KB
+==> Installing node dependency: libnghttp3
+==> Pouring libnghttp3--1.15.0.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/libnghttp3/1.15.0: 20 files, 604.6KB
+==> Installing node dependency: ca-certificates
+==> Pouring ca-certificates--2026-05-14.all.bottle.tar.gz
+==> Regenerating CA certificate bundle from keychain, this may take a while...
+🍺  /opt/homebrew/Cellar/ca-certificates/2026-05-14: 4 files, 200.6KB
+==> Installing node dependency: openssl@3
+==> Pouring openssl@3--3.6.2.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/openssl@3/3.6.2: 7,627 files, 37.7MB
+==> Installing node dependency: libngtcp2
+==> Pouring libngtcp2--1.22.1.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/libngtcp2/1.22.1: 21 files, 1.3MB
+==> Installing node dependency: libuv
+==> Pouring libuv--1.52.1.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/libuv/1.52.1: 35 files, 1.3MB
+==> Installing node dependency: llhttp
+==> Pouring llhttp--9.4.1.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/llhttp/9.4.1: 15 files, 165.5KB
+==> Installing node dependency: simdutf
+==> Pouring simdutf--9.0.0.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/simdutf/9.0.0: 65 files, 2MB
+==> Installing node dependency: merve
+==> Pouring merve--1.2.2_1.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/merve/1.2.2_1: 19 files, 154.8KB
+==> Installing node dependency: nbytes
+==> Pouring nbytes--0.1.4.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/nbytes/0.1.4: 9 files, 90.6KB
+==> Installing node dependency: simdjson
+==> Pouring simdjson--4.6.4.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/simdjson/4.6.4: 19 files, 8.0MB
+==> Installing node dependency: readline
+==> Pouring readline--8.3.3.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/readline/8.3.3: 56 files, 2.7MB
+==> Installing node dependency: sqlite
+==> Pouring sqlite--3.53.1.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/sqlite/3.53.1: 13 files, 5.4MB
+==> Installing node dependency: uvwasi
+==> Pouring uvwasi--0.0.23.arm64_sequoia.bottle.1.tar.gz
+🍺  /opt/homebrew/Cellar/uvwasi/0.0.23: 15 files, 289.4KB
+==> Installing node dependency: lz4
+==> Pouring lz4--1.10.0.arm64_sequoia.bottle.1.tar.gz
+🍺  /opt/homebrew/Cellar/lz4/1.10.0: 24 files, 730.7KB
+==> Installing node dependency: xz
+==> Pouring xz--5.8.3.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/xz/5.8.3: 96 files, 2.7MB
+==> Installing node dependency: zstd
+==> Pouring zstd--1.5.7_1.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/zstd/1.5.7_1: 32 files, 2.3MB
+==> Installing node
+==> Pouring node--26.0.0.arm64_sequoia.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/node/26.0.0: 1,889 files, 82.9MB
+==> Running `brew cleanup node`...
+Disable this behaviour by setting `HOMEBREW_NO_INSTALL_CLEANUP=1`.
+Hide these hints with `HOMEBREW_NO_ENV_HINTS=1` (see `man brew`).
+(base) samiroahmednur@s ~ % node -v
+npm -v
+v26.0.0
+11.12.1
+(base) samiroahmednur@s ~ % "type": "node"
+"program": "${workspaceFolder}/server.js"
+zsh: command not found: type:
+zsh: command not found: program:
+(base) samiroahmednur@s ~ % "type": "chrome"
+zsh: command not found: type:
+(base) samiroahmednur@s ~ % brew install node
+Warning: node 26.0.0 is already installed and up-to-date.
+To reinstall 26.0.0, run:
+  brew reinstall node
+(base) samiroahmednur@s ~ % node -v
+v26.0.0
+(base) samiroahmednur@s ~ % brew install node
+Warning: node 26.0.0 is already installed and up-to-date.
+To reinstall 26.0.0, run:
+  brew reinstall node
+(base) samiroahmednur@s ~ % 

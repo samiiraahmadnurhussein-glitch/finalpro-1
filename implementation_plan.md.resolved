@@ -1,0 +1,64 @@
+# Centralized Exam Management System Implementation Plan
+
+Nidaamkan wuxuu xal u yahay maareynta imtixaannada si toos ah (Real-time) isagoo isticmaalaya WebSockets si loo hubiyo in dhammaan hoolalka ay isku mar bilaabaan, isku marna dhammaadaan.
+
+## 1. Sequence Diagram (Server vs Invigilator)
+
+Jaantuskan wuxuu muujinayaa sida xogtu u dhex marto Admin-ka, Server-ka, iyo qalabka Macalimiinta (Invigilators).
+
+```mermaid
+sequenceDiagram
+    participant Admin
+    participant Server
+    participant Redis
+    participant Invigilator_App as Invigilator App (Tablet/PC)
+
+    Admin->>Server: 1. Schedule Exam (Master Schedule)
+    Server->>Redis: 2. Store Exam Metadata
+    
+    Note over Admin, Invigilator_App: Waqtiga Imtixaanka la gaaro
+    
+    Admin->>Server: 3. Click "START EXAM"
+    Server->>Redis: 4. Set "Live" status & StartTime
+    Server-->>Invigilator_App: 5. WebSocket Broadcast: EXAM_START (Sync Time)
+    
+    loop Every 1 Second
+        Server-->>Invigilator_App: 6. Push Live Countdown
+    end
+
+    Note over Server, Invigilator_App: Marka 15 daqiiqo u hartay
+    Server-->>Invigilator_App: 7. Trigger: Milestone Notification (15m Left)
+    
+    Note over Server, Invigilator_App: Marka waqtigu dhamaado
+    Server-->>Invigilator_App: 8. Trigger: AUTO_FINISH (Stop Writing)
+```
+
+## 2. Algorithm-ka Clock Synchronization
+
+Si loo xaqiijiyo inaan hal ilbiriqsi xataa lagu kala duwanaan, waxaan isticmaaleynaa algorithm-kan:
+
+### Server-Side (The Time Source):
+1. **Initialize**: Marka Admin-ku riixo "Start", Server-ku wuxuu qabataa `startTime = Date.now()`.
+2. **Persistence**: Ku kaydi `startTime` iyo `duration` gudaha Redis.
+3. **Broadcasting**: Akhri saacadda hadda `currentTime = Date.now()`.
+4. **Logic**: `remaining = (startTime + duration) - currentTime`.
+5. **Push**: U soo dir dhamaan macaamiisha (clients) xogta `remaining` hal mar ilbiriqsi kasta.
+
+### Client-Side (The Display):
+1. **Socket Listener**: Marka uu helo `EXAM_UPDATE` event.
+2. **Update UI**: U muuji `remainingTime` shaashadda.
+3. **Safety Check**: Haddii Socket-ku go'o, Client-ku wuxuu sii wadi karaa tirinta isaga oo isticmaalaya weydiintii ugu dambeysay, balse marka uu dib u xirmo (Reconnect), wuxuu si toos ah ula qabsanayaa Server Time-ka.
+
+## 3. Tech Stack Recommendations
+
+| Layer | Technology | Reason |
+| :--- | :--- | :--- |
+| **Backend** | Node.js + Express | Event-driven, handles concurrent connections well. |
+| **Real-time** | Socket.io | abstraction sare oo WebSocket ah, leh auto-reconnect. |
+| **State** | Redis | Aad ayuu ugu dhakhso badan yahay key-value storage (millisecond speed). |
+| **Frontend** | React + Tailwind | Interactive UI iyo Responsive design. |
+
+---
+
+> [!TIP]
+> **Amniga**: Admin-ka kaliya ayaa awood u leh inuu badanka "Start" ama "Stop" riixo. Isticmaal JWT (JSON Web Tokens) si aad u xaqiijiso aqoonsiga qalabka kuxiran Server-ka.

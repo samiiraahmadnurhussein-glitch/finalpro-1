@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hall Timer - ExamSync Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    :root{--primary:#6366f1;--danger:#ef4444;--bg:#030712;--card:rgba(17,24,39,0.8);--text:#f8fafc}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif}
+    body{background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;
+      background-image:radial-gradient(circle at 10% 20%, rgba(99,102,241,0.05) 0%, transparent 40%),radial-gradient(circle at 90% 80%, rgba(236,72,153,0.05) 0%, transparent 40%)}
+    /* Overlays */
+    #setupOverlay{position:fixed;inset:0;background:rgba(3,7,18,0.8);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+    .setup-card{background:var(--card);padding:3rem;border-radius:32px;border:1px solid rgba(255,255,255,0.1);width:400px;text-align:center}
+    input{width:100%;padding:1rem;margin:1.5rem 0;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:white;font-size:1.1rem;text-align:center}
+    button{padding:0.75rem;background:var(--primary);border:none;border-radius:12px;color:white;font-weight:700;cursor:pointer}
+    /* Header */
+    .top-bar{padding:1.2rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.05)}
+    .hall-id{background:rgba(99,102,241,0.1);padding:0.5rem 1rem;border-radius:99px;color:var(--primary);font-weight:600;border:1px solid rgba(99,102,241,0.2)}
+    .sync-status{font-size:0.85rem;display:flex;align-items:center;gap:8px;color:#94a3b8}
+    .status-dot{width:10px;height:10px;border-radius:50%;background:#4b5563}
+    .status-dot.active{background:#10b981;box-shadow:0 0 10px #10b981;animation:pulse 2s infinite}
+    @keyframes pulse{0%{transform:scale(1);opacity:1}50%{transform:scale(1.2);opacity:0.8}100%{transform:scale(1);opacity:1}}
+    /* Main */
+    .main-timer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+    .exam-name{font-size:2rem;color:#94a3b8;margin-bottom:1rem;text-transform:uppercase;letter-spacing:4px}
+    .timer-display{font-family:'JetBrains Mono',monospace;font-size:8rem;font-weight:700;line-height:1;background:linear-gradient(to bottom,#fff,#94a3b8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1rem;filter:drop-shadow(0 0 30px rgba(99,102,241,0.2))}
+    #statusSub{color:var(--primary);font-size:1.1rem;font-weight:600}
+    /* Notifications & reports */
+    .notifications{position:fixed;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:1rem;width:100%;max-width:640px}
+    .notif-card{background:var(--card);padding:1rem 1.5rem;border-radius:12px;border:1px solid rgba(255,255,255,0.06);display:flex;gap:12px;align-items:center}
+    .notif-icon{font-size:1.6rem}
+    #reportsPanel{position:fixed;top:84px;right:24px;width:360px;max-height:60vh;overflow:auto;z-index:1200}
+    .report-card{margin-bottom:12px;background:rgba(17,24,39,0.95);border:1px solid rgba(255,255,255,0.04);padding:12px;border-radius:12px;color:var(--text)}
+    /* small panels */
+    .small-btn{padding:0.45rem 0.6rem;border-radius:8px;background:rgba(255,255,255,0.04);color:var(--text);border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    .panel-overlay{display:none;position:fixed;inset:0;z-index:1500;align-items:center;justify-content:center;background:rgba(3,7,18,0.7)}
+    .panel-card{background:var(--card);padding:1.2rem;border-radius:12px;width:380px;border:1px solid rgba(255,255,255,0.06)}
+    .muted{color:#94a3b8;font-size:0.95rem}
+
+    /* Invigilator modal styles */
+    #invigilatorOverlay{display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;background:rgba(3,7,18,0.75);backdrop-filter:blur(6px)}
+    .invigilator-card{width:420px;background:linear-gradient(180deg, rgba(18,21,29,0.98), rgba(21,24,33,0.98));padding:2.2rem;border-radius:16px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 10px 30px rgba(2,6,23,0.6);color:var(--text)}
+    .invigilator-card h2{margin:0 0 6px 0;font-size:28px;text-align:center;font-weight:800}
+    .invigilator-card p{margin:0 0 18px 0;color:#94a3b8;text-align:center}
+    .inv-field{width:100%;padding:0.9rem;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.03);color:var(--text);margin-bottom:12px}
+    .inv-btn{width:100%;padding:0.9rem;border-radius:10px;border:none;background:linear-gradient(90deg,#7c4dff,#ff63c3);color:white;font-weight:700;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div id="setupOverlay">
+    <div class="setup-card">
+      <h1 style="margin-bottom:0.8rem">Hall Activation</h1>
+      <p class="muted">Geli magaca goobta imtixaanka (Hall Name)</p>
+      <input id="hallNameInput" placeholder="tusaale: Hall 01" />
+      <div style="display:flex;gap:10px">
+        <button style="flex:1" onclick="registerHall()">🚀 ACTIVATE SCREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <div class="hall-id" id="hallIdDisplay">UNREGISTERED</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="sync-status">
+        <div class="status-dot" id="syncDot"></div>
+        <span id="syncText">SYNCING WITH CENTRAL SERVER...</span>
+      </div>
+      <button class="small-btn" onclick="openReportPrompt()">Report Issue</button>
+      <button class="small-btn" onclick="openAuth()">Staff Login</button>
+      <button class="small-btn" onclick="openSupervisorPanel()">Supervisor</button>
+    </div>
+  </div>
+
+  <div class="main-timer">
+    <div class="exam-name" id="examTitle">WAITING FOR COMMAND</div>
+    <div class="timer-display" id="timer">00:00:00</div>
+    <div id="statusSub">IDLE MODE</div>
+  </div>
+
+  <div class="notifications" id="notifArea"></div>
+  <div id="reportsPanel" aria-live="polite"></div>
+
+  <audio id="startSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+  <audio id="warningSound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"></audio>
+  <audio id="endSound" src="https://assets.mixkit.co/active_storage/sfx/951/951-preview.mp3"></audio>
+
+  <!-- Auth overlay -->
+  <div id="authOverlay" class="panel-overlay">
+    <div class="panel-card">
+      <h3 style="margin:0 0 8px 0">Staff Login</h3>
+      <p class="muted" style="margin-bottom:8px">Use your Gmail and password (admin / supervisor / health)</p>
+      <input id="authEmail" type="email" placeholder="you@university.edu" />
+      <input id="authPassword" type="password" placeholder="Password" />
+      <select id="authRole" style="width:100%;padding:0.6rem;margin:8px 0;border-radius:8px;background:rgba(0,0,0,0.35);color:var(--text);border:1px solid rgba(255,255,255,0.06)">
+        <option value="admin">Admin</option>
+        <option value="supervisor">Supervisor</option>
+        <option value="health">Health</option>
+      </select>
+      <div style="display:flex;gap:8px">
+        <button style="flex:1" onclick="submitAuth()">Sign in</button>
+        <button style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);color:var(--text)" onclick="closeAuth()">Cancel</button>
+      </div>
+      <div id="authMsg" class="muted" style="margin-top:8px;display:none"></div>
+    </div>
+  </div>
+
+  <!-- Supervisor panel -->
+  <div id="supervisorPanel" class="panel-overlay" style="display:flex;align-items:center;justify-content:center;z-index:99999;">
+    <div class="panel-card">
+      <h3 style="margin:0 0 8px 0">Dooro Kormeeraha</h3>
+      <select id="supervisorSelect" style="width:100%;padding:0.6rem;border-radius:8px;background:rgba(0,0,0,0.35);color:var(--text);border:1px solid rgba(255,255,255,0.06)">
+        <option value="">-- dooro magaca --</option>
+      </select>
+      <div id="supervisorInfo" class="muted" style="margin:8px 0"></div>
+      <label class="muted" style="font-size:0.85rem;margin-bottom:6px;display:block">Choose subjects (hold Ctrl/Cmd to select multiple)</label>
+      <select id="subjectSelect" multiple size="4" style="width:100%;padding:0.4rem;border-radius:8px;background:rgba(0,0,0,0.35);color:var(--text);border:1px solid rgba(255,255,255,0.06);margin-bottom:8px"></select>
+      <div style="display:flex;gap:8px">
+        <button style="flex:1" onclick="applySupervisor()">Apply</button>
+        <button style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);color:var(--text)" onclick="closeSupervisorPanel()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invigilator overlay (added) -->
+  <div id="invigilatorOverlay">
+    <div class="invigilator-card" role="dialog" aria-modal="true" aria-label="Invigilator Portal">
+      <h2>ExamSync Pro</h2>
+      <p style="font-weight:600;margin-bottom:14px">Invigilator Portal</p>
+
+      <select id="invigilatorName" class="inv-field">
+        <option value="">Select your name</option>
+        <option>Ahmed Ali</option>
+        <option>Fatima Noor</option>
+        <option>Samir Hassan</option>
+      </select>
+
+      <input id="invigilatorPwd" class="inv-field" type="password" placeholder="Password" />
+
+      <button class="inv-btn" onclick="verifyInvigilator()">VERIFY ID</button>
+      <div style="margin-top:10px;text-align:center">
+        <button style="background:transparent;border:none;color:#94a3b8;cursor:pointer" onclick="closeInvigilator()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io('http://localhost:3000');
+    let hallName = '';
+    let staffSession = null;
+    let currentSupervisor = null;
+    const reports = {};
+
+    const supervisorsMap = {
+      "Ali": { halls: ["Hall 01"], subjects: ["Math 101","Physics 101","Statistics 101"] },
+      "Fadumo": { halls: ["Hall 02","Hall 03"], subjects: ["Chemistry 101","Biology 101","Lab Safety"] },
+      "Samira": { halls: ["Hall 04"], subjects: ["English 101","Literature 101"] }
+    };
+
+    function registerHall() {
+      const input = document.getElementById('hallNameInput');
+      if (!input.value) return alert("Fadlan geli magaca hoolka!");
+      hallName = input.value;
+      document.getElementById('setupOverlay').style.display = 'none';
+      document.getElementById('hallIdDisplay').innerText = hallName.toUpperCase();
+      socket.emit('identify', { type: 'hall', name: hallName });
+    }
+
+    function openReportPrompt() {
+      const msg = prompt("Sharax dhibaatada (Describe the issue):");
+      if (!msg) return;
+      const isMedical = confirm("Miyaa tani arrin caafimaad ah (Yes = HAA)?");
+      const tempId = 'temp-' + Date.now();
+      const payload = {
+        id: tempId,
+        hall: hallName || 'UNREGISTERED',
+        message: msg,
+        reporterId: socket.id || null,
+        issueType: isMedical ? 'medical' : 'general',
+        status: 'PENDING',
+        createdAt: Date.now()
+      };
+      renderReport(payload);
+      socket.emit('submit_report', payload);
+    }
+
+    function renderReport(report) {
+      reports[report.id] = Object.assign({}, reports[report.id] || {}, report);
+      const panel = document.getElementById('reportsPanel');
+      let card = document.getElementById('report-' + report.id);
+      const created = new Date(report.createdAt).toLocaleString();
+      if (!card) {
+        card = document.createElement('div');
+        card.id = 'report-' + report.id;
+        card.className = 'report-card';
+        panel.prepend(card);
+      }
+      const responseHtml = report.response ? `<div style="margin-top:8px;padding:8px;background:rgba(16,185,129,0.06);border-radius:8px;"><strong>Admin:</strong> ${report.response}</div>` : '';
+      const statusColor = report.status === 'RESPONDED' ? '#10b981' : (report.status === 'PENDING' ? '#f59e0b' : '#94a3b8');
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">${report.hall}</div>
+          <div style="font-size:0.85rem;color:${statusColor};font-weight:700">${report.status || 'PENDING'}</div>
+        </div>
+        <div style="margin-top:6px;color:#94a3b8;font-size:0.95rem">${report.message}</div>
+        <div style="margin-top:6px;font-size:0.8rem;color:#94a3b8">${created}</div>
+        ${responseHtml}
+      `;
+    }
+
+    function openSupervisorPanel() {
+      const sel = document.getElementById('supervisorSelect');
+      const subjSel = document.getElementById('subjectSelect');
+      sel.innerHTML = '<option value="">-- dooro magaca --</option>';
+      subjSel.innerHTML = '';
+      Object.keys(supervisorsMap).forEach(name=>{
+        const o = document.createElement('option');
+        o.value = name; o.innerText = name; sel.appendChild(o);
+      });
+      document.getElementById('supervisorInfo').innerText = '';
+      document.getElementById('supervisorPanel').style.display = 'flex';
+      sel.onchange = ()=>{
+        const v = sel.value;
+        subjSel.innerHTML = '';
+        if (!v) { document.getElementById('supervisorInfo').innerText = ''; return; }
+        const data = supervisorsMap[v];
+        document.getElementById('supervisorInfo').innerText = `Halls: ${data.halls.join(', ')}`;
+        data.subjects.forEach(s=>{
+          const so = document.createElement('option');
+          so.value = s; so.innerText = s; subjSel.appendChild(so);
+        });
+      };
+    }
+    function closeSupervisorPanel(){ document.getElementById('supervisorPanel').style.display = 'none' }
+    function applySupervisor(){
+      const sel = document.getElementById('supervisorSelect');
+      const subjSel = document.getElementById('subjectSelect');
+      const name = sel.value;
+      if (!name) return alert('Fadlan dooro kormeeraha');
+      const chosenSubjects = Array.from(subjSel.selectedOptions).map(o=>o.value);
+      if (!chosenSubjects.length) chosenSubjects.push(...supervisorsMap[name].subjects);
+      currentSupervisor = { name, halls: supervisorsMap[name].halls, subjects: chosenSubjects };
+      const chosenHall = currentSupervisor.halls[0];
+      const chosenSubject = currentSupervisor.subjects[0];
+      hallName = chosenHall;
+      document.getElementById('hallIdDisplay').innerText = hallName.toUpperCase();
+      document.getElementById('examTitle').innerText = chosenSubject;
+      document.getElementById('statusSub').innerText = `SUPERVISOR: ${name} · Subjects: ${currentSupervisor.subjects.join(', ')}`;
+      socket.emit('identify', { type: 'supervisor', name });
+      socket.emit('supervisor_select', { supervisor: name, hall: chosenHall, subjects: currentSupervisor.subjects });
+      closeSupervisorPanel();
+      showNotification({ status: 'STARTED', message: `Kormeeraha ${name} waxaa loo qoondeeyay ${chosenHall} (${currentSupervisor.subjects.length} subjects)` });
+    }
+
+    function openAuth(){ document.getElementById('authOverlay').style.display = 'flex'; document.getElementById('authMsg').style.display='none' }
+    function closeAuth(){ document.getElementById('authOverlay').style.display='none'; document.getElementById('authEmail').value=''; document.getElementById('authPassword').value='' }
+    function submitAuth(){
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const role = document.getElementById('authRole').value;
+      if (!email || !password) { const m = document.getElementById('authMsg'); m.innerText='Fadlan geli email iyo password'; m.style.display='block'; return; }
+      socket.emit('auth_login',{ email, password, role });
+    }
+
+    // invigilator functions
+    function openInvigilator(){ document.getElementById('invigilatorOverlay').style.display = 'flex'; }
+    function closeInvigilator(){ document.getElementById('invigilatorOverlay').style.display = 'none'; }
+
+    function verifyInvigilator(){
+      const name = document.getElementById('invigilatorName').value;
+      const pwd = document.getElementById('invigilatorPwd').value;
+      if(!name){ alert('Fadlan dooro magacaaga'); return; }
+      if(!pwd){ alert('Fadlan gali password'); return; }
+      // emit to server (adjust event name to your backend)
+      socket.emit('invigilator_verify', { name, password: pwd });
+      // optimistic UI
+      showNotification({ status:'STARTED', message: `Verifying ${name}...` });
+    }
+
+    socket.on('connect', ()=> {
+      document.getElementById('syncDot').classList.add('active');
+      document.getElementById('syncText').innerText = "SYNCHRONIZED WITH CLOUD SERVER";
+      if (hall) socket.emit('identify',{ type: 'hall', name: hallName });
+    });
+    socket.on('disconnect', ()=> {
+      document.getElementById('syncDot').classList.remove('active');
+      document.getElementById('syncText').innerText = "CONNECTION LOST - RECONNECTING...";
+    });
+
+    socket.on('report_created', (data) => {
+      Object.keys(reports).forEach(k=>{
+        if (k.startsWith('temp-')) {
+          const r = reports[k];
+          if (r.hall === data.hall && r.message === data.message) {
+            const tempEl = document.getElementById('report-'+k);
+            if (tempEl) tempEl.remove();
+            delete reports[k];
+          }
+        }
+      });
+      renderReport(data);
+    });
+
+    socket.on('report_response', (data) => {
+      const r = reports[data.id] || { id:data.id, hall:data.hall||'UNKNOWN', message:data.message||'', createdAt:data.createdAt||Date.now() };
+      r.response = `${data.response} — ${data.admin||'Admin'}`;
+      r.status = 'RESPONDED';
+      r.respondedAt = data.respondedAt || Date.now();
+      renderReport(r);
+      showNotification({ status:'ALERT', message:`Admin replied: ${data.response}` });
+    });
+
+    socket.on('report_broadcast', (data) => {
+      const r = reports[data.id] || { id:data.id, hall:data.hall||'UNKNOWN', message:data.message||'', createdAt:data.createdAt||Date.now() };
+      r.response = `${data.response} — ${data.admin||'Admin'}`;
+      r.status = 'RESPONDED';
+      renderReport(r);
+    });
+
+    socket.on('medical_notified', (data) => {
+      showNotification({ status:'ALERT', message: 'Health team notified for your report.' });
+    });
+
+    socket.on('auth_success', (data) => {
+      staffSession = data;
+      closeAuth();
+      showNotification({ status:'STARTED', message:`Logged in as ${data.role}` });
+      socket.emit('identify', { type: data.role, name: data.name || data.email });
+    });
+    socket.on('auth_failed', (err) => {
+      const m = document.getElementById('authMsg'); m.innerText = err?.message || 'Login failed'; m.style.display = 'block';
+    });
+
+    socket.on('sync_pulse', (data) => {
+      const state = data.examState || {};
+      if (state.status === "STARTED") {
+        document.getElementById('examTitle').innerText = state.name || 'EXAM';
+        document.getElementById('statusSub').innerText = "EXAM IN PROGRESS";
+        const rem = state.remainingTime || 0;
+        const hours = Math.floor(rem/3600000), mins = Math.floor((rem%3600000)/60000), secs = Math.floor((rem%60000)/1000);
+        document.getElementById('timer').innerText = `${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        if (rem <= 5*60*1000) {
+          document.getElementById('timer').style.background = "linear-gradient(to bottom, #ff4b4b, #8b0000)";
+        } else {
+          document.getElementById('timer').style.background = "linear-gradient(to bottom, #fff, #94a3b8)";
+        }
+      } else if (state.status === "FINISHED") {
+        document.getElementById('timer').innerText = "00:00:00";
+        document.getElementById('statusSub').innerText = "EXAM ENDED";
+        document.getElementById('statusSub').style.color = "#ef4444";
+      } else {
+        document.getElementById('examTitle').innerText = "WAITING FOR COMMAND";
+        document.getElementById('timer').innerText = "00:00:00";
+        document.getElementById('statusSub').innerText = "IDLE MODE";
+      }
+    });
+
+    socket.on('exam_status', (data) => {
+      showNotification(data);
+      if (data.status === "STARTED") playSound('startSound');
+      if (data.status === "ALERT") playSound('warningSound');
+      if (data.status === "FINISHED") playSound('endSound');
+    });
+
+    socket.on('exam_reset', ()=> location.reload());
+
+    // utils
+    function showNotification(data){
+      const area = document.getElementById('notifArea');
+      const card = document.createElement('div'); card.className='notif-card';
+      const icon = data.status === "STARTED" ? "🚀" : (data.status === "FINISHED" ? "🛑" : "⚠️");
+      const title = data.status === "STARTED" ? "Exam Started" : (data.status === "FINISHED" ? "Exam Finished" : "Time Warning");
+      card.innerHTML = `<div class="notif-icon">${icon}</div><div><h4 style="margin:0">${title}</h4><p class="muted" style="margin:4px 0 0 0">${data.message || (data.name + ' has begun.')}</p></div>`;
+      area.appendChild(card);
+      setTimeout(()=>card.remove(),10000);
+    }
+    function playSound(id){ const audio=document.getElementById(id); if(!audio) return; audio.currentTime=0; audio.play().catch(()=>{}) }
+
+    // DEBUG: force-open supervisor panel on load and log errors
+    window.addEventListener('load', () => {
+      console.log('[DEBUG] page loaded, attempting to open supervisor panel');
+      const panel = document.getElementById('supervisorPanel');
+      if (!panel) { console.error('[DEBUG] supervisorPanel element NOT found'); return; }
+
+      // hide setup overlay if present (so panel is visible for testing)
+      const setup = document.getElementById('setupOverlay');
+      if (setup && setup.style.display !== 'none') {
+        console.log('[DEBUG] hiding setupOverlay for supervisor panel visibility');
+        setup.style.display = 'none';
+      }
+
+      // ensure style for visibility and stacking
+      panel.style.display = 'flex';
+      panel.style.zIndex = 99999;
+      panel.style.alignItems = 'center';
+      panel.style.justifyContent = 'center';
+
+      // populate & open via function (catch errors)
+      try {
+        openSupervisorPanel();
+        console.log('[DEBUG] openSupervisorPanel() called successfully');
+      } catch (err) {
+        console.error('[DEBUG] openSupervisorPanel() threw:', err);
+      }
+    });
+  </script>
+</body>
+</html>
